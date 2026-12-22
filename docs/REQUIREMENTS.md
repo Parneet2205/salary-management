@@ -23,7 +23,7 @@ formulas that break without anyone noticing.
 |---|---|
 | Records | Create, edit and delete an employee: name, email, country, department, job title, annual salary |
 | Clean data | Country, department and job title come from fixed lists. Emails are unique. Currency follows from the country. Salaries outside a plausible range are rejected |
-| Find | Search by name or email; filter by country, department, job title and salary range; sort any column; server-side pages |
+| Find | Search by name or email; filter by country, department, job title and salary range; sort by name, group or US dollars; server-side pages |
 | Compare | Every salary is shown in local currency and in US dollars at a fixed planning rate |
 | Insights | Headcount, median, average, minimum, maximum and total payroll; breakdown by country, department or job title; salary bands; top and bottom earners |
 | Ask about pay | Plain-English questions answered from the database. Shows how the question was read. Says so when it does not understand instead of guessing |

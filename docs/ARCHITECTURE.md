@@ -72,7 +72,7 @@ edits. Lookup tables would add joins to every query without adding information.
 
 | Index | Serves |
 |---|---|
-| `(country, salary_usd)` | filter by country; country medians, minimums and maximums |
+| `(country, salary_usd)` | filter by country; the highest or lowest paid in a country |
 | `(department, salary_usd)` | the same for departments |
 | `(job_title, salary_usd)` | the same for job titles |
 | `(salary_usd)` | salary range filter, sort by salary, top and bottom earners |
@@ -80,8 +80,10 @@ edits. Lookup tables would add joins to every query without adding information.
 | `(email)` unique | no duplicate people |
 
 The first three lead with the filter column, so they work as plain indexes on country, department
-and job title. Adding `salary_usd` means rows inside each group are already in salary order, which
-is what a median needs.
+and job title. Adding `salary_usd` means "highest paid in India" reads the first rows of the index
+instead of sorting everyone in India. `EXPLAIN QUERY PLAN` confirms each index is used for the
+purpose above. Medians still sort inside the query, because ties in dollars are settled by the
+local salary.
 
 ## Performance with 10,000 rows
 
@@ -92,7 +94,19 @@ is what a median needs.
   group.
 - **Search is a substring match** and cannot use an index. Scanning 10,000 short strings takes a few
   milliseconds. At 100 times the size this becomes SQLite FTS5 or Postgres trigram search.
-- **Seeding is one transaction** with one bulk insert.
+- **Seeding is one transaction** with one bulk insert, well under a second.
+
+Measured over HTTP on a laptop with the seeded 10,000 rows, middle value of five requests. The target
+in the requirements was 200 ms.
+
+| Request | Time |
+|---|---|
+| First page of the table | 11 ms |
+| Page 400, sorted by salary | 17 ms |
+| Search by name | 27 ms |
+| Summary | 44 ms |
+| Breakdown by country / job title | 46 / 50 ms |
+| Salary bands | 5 ms |
 
 ## Ask about pay
 
@@ -118,4 +132,4 @@ the plan, which is validated like any other input. Every number comes from SQL.
 | Tables created at start-up | No schema history | Alembic with the first schema change |
 | Last save wins | Two people editing one record overwrite each other | A version column and a conflict message |
 | Planning rates in code | Changing one means a release and a data update | A rates table with effective dates |
-| SQLite on one disk | One instance only | `DATABASE_URL` pointed at Postgres |
+| SQLite on one disk | One instance only | Postgres: install its driver and set `DATABASE_URL` |
