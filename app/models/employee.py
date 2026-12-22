@@ -15,6 +15,8 @@ class Employee(Base):
         Index("ix_employees_job_title_salary", "job_title", "salary_usd"),
         Index("ix_employees_salary", "salary_usd"),
         Index("ix_employees_full_name", "full_name"),
+        # Never reuse the id of a deleted employee: an old browser tab could edit a new person.
+        {"sqlite_autoincrement": True},
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

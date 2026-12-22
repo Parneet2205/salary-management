@@ -596,14 +596,10 @@ name = "salary-management"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "anthropic" },
     { name = "fastapi" },
     { name = "sqlalchemy" },
     { name = "uvicorn" },
-]
-
-[package.optional-dependencies]
-llm = [
-    { name = "anthropic" },
 ]
 
 [package.dev-dependencies]
@@ -616,12 +612,11 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "anthropic", marker = "extra == 'llm'", specifier = ">=2.24.0" },
+    { name = "anthropic", specifier = ">=2.24.0" },
     { name = "fastapi", specifier = ">=0.168.4" },
     { name = "sqlalchemy", specifier = ">=2.1.10" },
     { name = "uvicorn", specifier = ">=0.58.0" },
 ]
-provides-extras = ["llm"]
 
 [package.metadata.requires-dev]
 dev = [

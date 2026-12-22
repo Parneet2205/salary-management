@@ -4,14 +4,10 @@ version = "0.1.0"
 description = "Salary management for ACME's HR manager"
 requires-python = ">=3.12"
 dependencies = [
+    "anthropic>=2.24.0",
     "fastapi>=0.168.4",
     "sqlalchemy>=2.1.10",
     "uvicorn>=0.58.0",
-]
-
-[project.optional-dependencies]
-llm = [
-    "anthropic>=2.24.0",
 ]
 
 [dependency-groups]
@@ -39,3 +35,4 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "SIM905"]  # curly quotes in text and split() word lists are deliberate
