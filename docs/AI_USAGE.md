@@ -1,14 +1,13 @@
-# AI usage
+# How I used AI
 
-## What was used
+I used [Claude Code](https://claude.com/claude-code) to build this project. Claude wrote the code,
+the tests and the documents from my instructions, and the commits carry a `Co-Authored-By` line for
+it. This page covers what I asked for, how the result was checked, what turned out to be wrong and
+what is still untested.
 
-[Claude Code](https://claude.com/claude-code) wrote the code, tests and documents in this repository
-from the instructions below. The commits carry a `Co-Authored-By` line for it. The checks listed here
-were run by Claude Code during the build.
+## How I guided it
 
-## Instructions
-
-The build was driven by one detailed brief, shortened here:
+I gave Claude one detailed brief. Shortened, it said:
 
 > Build web-based salary management for ACME, 10,000 employees in several countries, now in Excel.
 > The user is the HR Manager, who must be able to manage salary records and quickly answer questions
@@ -22,52 +21,53 @@ The build was driven by one detailed brief, shortened here:
 > 4. Frontend: React with a component library. Server-side paging, search and filters; create, edit
 >    and delete with validation; an analytics dashboard; an "Ask about pay" panel that works without
 >    an API key, with an optional LLM.
-> 5. A meaningful, fast, deterministic pytest suite covering CRUD, validation, paging, analytics
->    calculations and edge cases.
+> 5. A meaningful, fast, deterministic pytest suite.
 > 6. One Dockerfile that serves everything and seeds itself on first boot.
 > 7. Commit step by step so the history shows how the solution evolved.
-> 8. Good engineering judgment over unnecessary complexity.
 
-Standing rules for every step: the smallest change that fully solves the task, no speculative
-features, validate all input, no secrets in code, at least 80% test coverage, and a code review
-before finishing.
+I also have a few rules that Claude follows in all my projects. Make the smallest change that fully
+solves the problem. Do not add features I did not ask for. Reproduce a bug with a failing test before
+fixing it. Validate every input, and keep secrets out of the code.
 
 ## How the output was checked
 
+My brief asked Claude to confirm that the tests pass and that the app runs end to end. Claude ran
+these checks:
+
 | Check | Result |
 |---|---|
-| `pytest`, `ruff` | 155 tests pass, 99% coverage, no lint errors |
-| **Are the tests any good?** 16 bugs put into the code on purpose, one at a time | 15 caught. The other one changes nothing a user could see |
-| About 45 phrasings typed into the question reader, including traps ("salary in France", "pay for women", "everyone excluding India") | Valid ones read correctly, traps refused |
-| Real browser run with Playwright: 23 steps through every screen, a phone-sized window and a server failure | All pass |
-| Looking at screenshots of every screen | Found layout faults the browser run had passed |
-| `EXPLAIN QUERY PLAN` and response times with 10,000 rows | Indexes used; every request at 50 ms or less |
-| The container's build and start commands, run in a clean folder: first start, then a restart | Seeds once, keeps edits after the restart |
+| `pytest` and `ruff` | 155 tests pass, 99% coverage, no lint errors |
+| Sixteen bugs put into the code on purpose, one at a time, to test the tests | 15 caught. The other one changes nothing a user could see |
+| About 45 questions typed into the question reader, including traps such as "salary in France" and "everyone excluding India" | Valid ones read correctly, traps refused |
+| A Playwright run of 23 steps in a real browser, including a phone-sized window and a server failure | All pass |
+| Screenshots of every screen | Showed layout faults that the browser run had passed |
+| `EXPLAIN QUERY PLAN` and response times with 10,000 rows | Indexes used; every request at 50 ms or less on a laptop |
+| The Docker image, built for the same processor type as Render and run with Render's port and the free plan's memory limit | Seeds 10,000 employees on first start, serves the app and the API, keeps edits after a restart |
 
 ## What was wrong, and what changed
 
-The first version was not right. These faults were found by the checks above and fixed:
+The first version had faults. The checks above found these, and each one was fixed:
 
 | Fault | Found by |
 |---|---|
-| The salary bands endpoint failed on every request | Calling each endpoint by hand |
+| The salary bands endpoint failed on every request | Calling each endpoint |
 | SQLite gave a new employee the id of one just deleted, so an old browser tab could edit the wrong person | Trying the endpoints before writing tests |
 | No test would have noticed a wrong median across currencies, or an unstable order between pages | Putting bugs in on purpose |
 | Loading the LLM library added over a second to every start, even without a key | Timing the start |
 | On a phone, bars in the chart were squeezed out of proportion | Looking at screenshots, then measuring the bars |
-| Pausing after the space in "priya sharma" searched for "priyasharma" and found nobody | Code review, then reproduced in a browser |
-| The LLM could ask for salary bands "by country" and get an answer that ignored the country | Code review, then a failing test |
+| Pausing after the space in "priya sharma" searched for "priyasharma" and found nobody | Code review by Claude, then reproduced in a browser |
+| The LLM could ask for salary bands "by country" and get an answer that ignored the country | Code review by Claude, then a failing test |
 | A document said the indexes save sorting for medians. They do not | Reading the query plan |
+| The container took 85 seconds to start on a tenth of a CPU, which is what Render's free plan gives. It now takes 43 | Running the image with that limit |
 
-## Where AI is not trusted
+## Where I do not rely on AI
 
-- **In the app**, an LLM never produces a number. It can only fill in a query plan, which is
-  validated like any other input, and SQL does the rest. The panel does not need one.
-- **Invented answers are refused.** One unknown word in a question stops the answer.
+In the app, an LLM never produces a number. It can only fill in a query plan, which is validated like
+any other input, and SQL does the rest. The "Ask about pay" panel works without one. If a question
+contains a word the panel does not know, it says so and gives no answer.
 
 ## Not checked
 
 - The LLM option was tested against a simulated API, not the live one.
-- The Docker image was not built, because Docker was not available on the machine used. Its steps
-  were run one by one instead.
+- The image was tested on my laptop with Render's settings, not on Render itself.
 - The browser steps were run during the build and are not part of the repository's tests.

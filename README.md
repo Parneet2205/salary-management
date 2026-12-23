@@ -4,7 +4,6 @@ A web app for ACME's HR Manager to manage the salaries of 10,000 employees in 10
 answer questions about how the company pays people. It replaces a spreadsheet.
 
 - **Live app:** _add the URL after deploying_
-- **Demo video:** _optional, add the link here_
 
 | Employees | Insights |
 |---|---|
@@ -68,8 +67,11 @@ One service, one URL.
 > generated employees only.
 
 **Render** (free, reads `render.yaml`): in the dashboard choose **New > Blueprint**, select this
-repository and apply. A free service sleeps after 15 minutes without visitors and takes about a
-minute to wake up.
+repository and apply.
+
+> **Render's free plan suits demo data only.** The app sleeps after 15 minutes without visitors, and
+> the next visit waits a minute or two. Every sleep, restart or deploy deletes the SQLite file, so
+> edits are lost and the app starts again with the original 10,000 generated employees.
 
 **Railway:** choose **New Project > Deploy from GitHub repo**. It finds the `Dockerfile` by itself.
 Then open **Settings > Networking > Generate Domain**.
@@ -89,9 +91,9 @@ docker build -t salary-management .
 docker run -p 8000:8000 -v salary-data:/data salary-management
 ```
 
-**Edits do not survive a restart on Render's free plan, or on Railway and Fly.io without a volume.**
-The app starts again with the original 10,000 employees, which suits a public demo. To keep edits,
-attach a volume at `/data`. Railway mounts volumes as root, so also set `RAILWAY_RUN_UID=0` there.
+**To keep edits**, attach a volume at `/data`. On Render this needs a paid plan. Railway and Fly.io
+also lose edits on a restart without a volume. Railway mounts volumes as root, so set
+`RAILWAY_RUN_UID=0` there too.
 
 ### Settings
 
