@@ -13,6 +13,9 @@ RUN uv sync --locked --no-dev --no-install-project --compile-bytecode
 COPY app/ app/
 COPY scripts/ scripts/
 COPY --from=frontend /frontend/dist frontend/dist
+# The base image has no compiled standard library, and the app user cannot save one. Without this,
+# Python compiles it again on every start.
+RUN python -m compileall -q /usr/local/lib app scripts
 
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONPATH=/app \
