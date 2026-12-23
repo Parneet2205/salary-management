@@ -3,7 +3,8 @@
 A web app for ACME's HR Manager to manage the salaries of 10,000 employees in 10 countries, and to
 answer questions about how the company pays people. It replaces a spreadsheet.
 
-- **Live app:** _add the URL after deploying_
+**Live app:** <https://acme-salaries-250e.onrender.com>. It sleeps when nobody uses it, so the first
+visit can take a minute or two.
 
 | Employees | Insights |
 |---|---|

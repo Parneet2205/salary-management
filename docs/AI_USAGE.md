@@ -43,6 +43,7 @@ these checks:
 | Screenshots of every screen | Showed layout faults that the browser run had passed |
 | `EXPLAIN QUERY PLAN` and response times with 10,000 rows | Indexes used; every request at 50 ms or less on a laptop |
 | The Docker image, built for the same processor type as Render and run with Render's port and the free plan's memory limit | Seeds 10,000 employees on first start, serves the app and the API, keeps edits after a restart |
+| The live app on Render: 18 API checks (health, paging, filters, create, edit, delete, 409 and 422 errors, insights, "Ask about pay" with no API key), then the same 23 browser steps | All pass |
 
 ## What was wrong, and what changed
 
@@ -68,6 +69,5 @@ contains a word the panel does not know, it says so and gives no answer.
 
 ## Not checked
 
-- The LLM option was tested against a simulated API, not the live one.
-- The image was tested on my laptop with Render's settings, not on Render itself.
+- The LLM option was tested against a simulated API, not the live one. The live app has no API key.
 - The browser steps were run during the build and are not part of the repository's tests.

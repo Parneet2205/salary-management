@@ -1,7 +1,7 @@
 # Render reads this file: New > Blueprint > choose this repository.
 services:
   - type: web
-    name: acme-salary-management
+    name: acme-salaries
     runtime: docker
     plan: free
     healthCheckPath: /api/health
